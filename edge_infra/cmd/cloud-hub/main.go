@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/hub"
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/mqttlite"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/hub"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/mqttlite"
 )
 
 func main() {

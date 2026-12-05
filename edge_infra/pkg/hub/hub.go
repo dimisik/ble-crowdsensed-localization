@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/protocol"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/protocol"
 )
 
 const tsFormat = "2006-01-02 15:04:05"

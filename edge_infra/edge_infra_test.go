@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/hub"
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/ibeacon"
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/mqttlite"
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/scanner"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/hub"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/ibeacon"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/mqttlite"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/scanner"
 )
 
 func TestIBeaconADRoundTrip(t *testing.T) {

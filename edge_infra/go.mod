@@ -1,3 +1,3 @@
-module github.com/dimisik/blebeacon-localization/edge_infra
+module github.com/dimisik/ble-crowdsensed-localization/edge_infra
 
 go 1.16

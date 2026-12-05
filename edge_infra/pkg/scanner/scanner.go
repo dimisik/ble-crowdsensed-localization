@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/ibeacon"
-	"github.com/dimisik/blebeacon-localization/edge_infra/pkg/protocol"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/ibeacon"
+	"github.com/dimisik/ble-crowdsensed-localization/edge_infra/pkg/protocol"
 )
 
 // DefaultExitTimeout matches the 30-second proximity exit threshold described in the paper.
