@@ -1,5 +1,5 @@
 {
-  "description": "Ground-truth labels transcribed from Trial Data/FocusedTests23122016.pdf and matched to integer beacon_id via beacon_ids.txt",
+  "description": "Ground-truth labels for focused stationary and walking trial tests (Tests 1-14)",
   "stationary_interval_format": "[offset_start_s, offset_end_s, cell_id, location_note]",
   "tests": [
     {

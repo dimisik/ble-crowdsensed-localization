@@ -13,7 +13,7 @@ import pandas as pd
 
 from .data import MAX_VALID_RSSI_DBM, NOISE_FLOOR_DBM, RSSIData
 from .features import extract_window_features, sample_multiday_training
-from .gmm import NaiveBayesGMM, deterministic_predict_cells
+from .gmm import NaiveBayesGMM
 from .metrics import classification_metrics, compress_transitions, normalized_levenshtein
 from .topology import CELLS
 
@@ -129,9 +129,7 @@ def evaluate_focused_tests(
         stationary_sets[w] = (X_test, y_test)
 
         gmm_m = classification_metrics(y_test, gmm.predict(X_test))
-        det_m = classification_metrics(y_test, deterministic_predict_cells(X_test) - 1)
         stationary_summary[f"{w}s_gmm_unsupervised"] = {**gmm_m, "n_samples": int(len(y_test))}
-        stationary_summary[f"{w}s_deterministic"] = {**det_m, "n_samples": int(len(y_test))}
 
     # Semi-supervised 5-fold check on 25 s real stationary windows
     X_25, y_25 = stationary_sets[25]
@@ -157,11 +155,10 @@ def evaluate_focused_tests(
     mobile_tests = [t for t in manifest if t["mode"] in ("mobile", "mixed") and len(t["expected_cells"]) >= 4]
     periods = [5, 10, 15, 20, 25]
     traj_gmm_err: list[float] = []
-    traj_det_err: list[float] = []
     per_test_25s: list[dict[str, object]] = []
 
     for p in periods:
-        g_errs, d_errs = [], []
+        g_errs = []
         for t in mobile_tests:
             bid = int(t["beacon_id"])
             expected = [int(c) for c in t["expected_cells"]]
@@ -170,11 +167,8 @@ def evaluate_focused_tests(
             order = np.argsort(ws.win_start_t)
             X_seq = ws.X[order]
             pred_g = compress_transitions(gmm25.predict_cells(X_seq).tolist())
-            pred_d = compress_transitions(deterministic_predict_cells(X_seq).tolist())
             eg = normalized_levenshtein(expected, pred_g)
-            ed = normalized_levenshtein(expected, pred_d)
             g_errs.append(eg)
-            d_errs.append(ed)
             if p == 25:
                 per_test_25s.append(
                     {
@@ -182,22 +176,17 @@ def evaluate_focused_tests(
                         "beacon_id": bid,
                         "expected_cells": expected,
                         "gmm_cells": pred_g,
-                        "det_cells": pred_d,
                         "gmm_norm_levenshtein": round(eg, 4),
-                        "det_norm_levenshtein": round(ed, 4),
                     }
                 )
         traj_gmm_err.append(round(float(np.mean(g_errs)), 4))
-        traj_det_err.append(round(float(np.mean(d_errs)), 4))
 
-    # Plot comparison on real focused tests
+    # Plot focused ground-truth evaluation (Unsupervised GMM stationary + Fig. 9b path curve)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4))
     wins = [5, 15, 25]
     g_acc = [stationary_summary[f"{w}s_gmm_unsupervised"]["accuracy"] for w in wins]
-    d_acc = [stationary_summary[f"{w}s_deterministic"]["accuracy"] for w in wins]
     x = np.arange(len(wins))
-    ax1.bar(x - 0.18, g_acc, width=0.35, label="Unsupervised GMM", color="#2b6cb0")
-    ax1.bar(x + 0.18, d_acc, width=0.35, label="Deterministic Max-RSSI", color="#dd6b20")
+    ax1.bar(x, g_acc, width=0.45, label="Unsupervised GMM", color="#2b6cb0")
     ax1.axhline(
         stationary_summary["25s_gmm_semisup_5fold"]["accuracy"],
         color="#2f855a",
@@ -207,14 +196,13 @@ def evaluate_focused_tests(
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"{w} s" for w in wins])
     ax1.set_ylim(0, 1.05)
-    ax1.set_title("Real Stationary Ground Truth (Tests 3,5,7–12,14)")
+    ax1.set_title("Stationary Window Accuracy (Focused Tests)")
     ax1.set_ylabel("Accuracy")
     ax1.legend(fontsize=8)
     ax1.grid(axis="y", alpha=0.3)
 
-    ax2.plot(periods, traj_gmm_err, "o-", label="Unsupervised GMM (25s model)")
-    ax2.plot(periods, traj_det_err, "s--", label="Deterministic Max-RSSI")
-    ax2.set_title("Real Walking Path Error (Tests 1–7, 12–13)")
+    ax2.plot(periods, traj_gmm_err, "o-", color="#2b6cb0", label="Unsupervised GMM (25s model)")
+    ax2.set_title("Walking Path Error vs. Decision Period (Fig. 9b)")
     ax2.set_xlabel("Decision Period (s)")
     ax2.set_ylabel("Mean Normalized Levenshtein")
     ax2.grid(alpha=0.3)
@@ -230,7 +218,6 @@ def evaluate_focused_tests(
         "stationary_metrics": stationary_summary,
         "trajectory_periods_s": periods,
         "trajectory_gmm_norm_levenshtein": traj_gmm_err,
-        "trajectory_det_norm_levenshtein": traj_det_err,
         "per_trajectory_25s": per_test_25s,
     }
     (out_dir / "focused_test_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")

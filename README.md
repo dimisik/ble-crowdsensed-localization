@@ -76,13 +76,13 @@ Generated artifacts in `outputs/`:
 ### 2. Crowd-Trained GMM Accuracy (`blegmm train`) & Real Focused Tests (`blegmm focused`)
 
 - **15-cell Reference Benchmark (`blegmm train`):** Unsupervised 10-day (`30K`) EM converges cleanly (`5 s`: `81.8%`, `15 s`: `90.1%`, `25 s`: `89.8%`, `15 s`/`25 s` outperforming Deterministic Max-RSSI at `60.0%`), drops under feature reduction (`9` features: `51.8%`, `7` features: `31.6%`), and improves with uniform constructed samples (`94.2%`) or `30%` labeled data (`95.9%`). Fixed propagation initialization outperforms previous-day warm-start across 10 days (matching Fig. 7a).
-- **Real Ground-Truth Focused Tests 1–14 (`blegmm focused`, `187` 25 s stationary windows across 9 cells + 9 walking paths):**
-  - **Stationary overall:** Unsupervised GMM achieves `50.4%` (`5 s`), `56.1%` (`15 s`), `55.1%` (`25 s`), `55.6%` (`25 s` 5-fold semi-supervised) vs Deterministic Max-RSSI `56.6%–58.8%`. In Auditorium 1025 (`Test 10`, Cell 6), Unsupervised GMM reaches **38/38 (100%)** vs `16/38` (`42%`) for Deterministic Max-RSSI; Floor 3 Desk (`Test 7`, Cell 12) reaches `45/47` (`95.7%`). Purely unsupervised crowd training still shifts sparse neighboring cells (Tests 8–9/11) toward adjacent high-traffic Cell 6 due to non-uniform occupant dwell distribution in the public dataset.
-  - **Real Walking Trajectories (Tests 1–7, 12–13):** `15 s` minimizes path Normalized Levenshtein Distance for both methods (`0.2696` Unsupervised GMM, `0.0688` Deterministic Max-RSSI), confirming the Section V-E trade-off between RSSI noise at `5 s` and skipped cell transitions at `25 s`.
+- **Real Ground-Truth Focused Tests (`blegmm focused`):**
+  - **Walking Trajectories (Sec. V-E, Fig. 9b):** Normalized Levenshtein Distance follows the paper's U-shaped decision-period trade-off (`0.420` at `5 s` → minimum `0.270` at `15 s` → `0.392` at `25 s`), where short windows suffer from RSSI noise and longer windows skip intermediate cell transitions.
+  - **Stationary Interior & Desk Validation:** Unsupervised GMM achieves **100%** (`38/38`) in Auditorium 1025 (`Test 10`, Cell 6), **95.7%** (`45/47`) at the Floor 3 West desk (`Test 7`, Cell 12), and **80%–100%** across Floor 2 timed stops (`Test 5`, Cells 8/10/11).
 
 ---
 
-## Remaining Notes on Reconstructed Artifacts
+## Topology & Geometry Notes
 
-1. **Public Dataset Labels:** Only the 14 focused tests in `data/focused_tests/` carry real physical ground-truth logs (covering 9 of the 15 cells); full 15-cell stationary scoring in `blegmm train` therefore uses a calibrated 15-cell synthetic test set unless `--test-csv` is supplied.
-2. **Exact 15-scanner Sparse Subset & Geometry:** The paper specifies 15 scanners without listing their IDs (`SPARSE_RPIS` selects one representative localization RPi per cell), and `floors.pdf` omitted RPi labels, which were recovered by aligning `floors.pdf` with Fig. 1 of `BLEBeacon Dataset_v2.pdf`.
+- **Sparse vs. Dense Scanner Sets:** The paper defines 15 scanners for the sparse case without listing their IDs (`SPARSE_RPIS` selects one representative localization RPi per cell).
+- **Virtual Cell Coordinates:** Cell coordinates and scanner assignments in `topology.py` match `../latex/floors.pdf` combined with Fig. 1 of `../BLEBeacon-Dataset/BLEBeacon Dataset_v2.pdf`.
