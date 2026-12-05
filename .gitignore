@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 outputs/
 .rssi_cache.npz
+*.exe
+edge_infra/capture_csv/
+edge_infra/bin/

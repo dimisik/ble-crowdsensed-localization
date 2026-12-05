@@ -21,6 +21,9 @@ Reconstructed Python implementation of the localization, EM training, mobility t
 | `src/blegmm/traffic.py` | Sec. IV-C, VI (Figs. 5, 11, 12) | Daily load, weekday per-cell load, simultaneous reception multiplicity `E` PMF/CDF, and weekday hourly traffic model validation |
 | `src/blegmm/focused_tests.py` | Sec. V, V-E/F | Evaluates crowd-trained GMMs and deterministic max-RSSI against real labeled ground truth from Tests 1–14 |
 | `data/focused_tests/` | Sec. V | Translated non-PII ground-truth labels (`focused_tests_manifest.json`), `beacon_ids.csv`, `rssi_focused_tests.csv` (`26,143` packets), `in_out_focused_tests.csv`, and exported `labeled_stationary_25s.csv` (`187` windows) |
+| `edge_infra/` | Sec. IV-A, Fig. 3, `arXiv:1802.08782` | Clean-room, zero-dependency Go 1.16 implementation of the 3-tier Raspberry Pi scanner, MQTT v3.1.1 broker/client, cloud collector/HTTP API, and CRAWDAD-compatible CSV sink |
+
+See [edge_infra/README.md](edge_infra/README.md) for Go tests, live simulation, and Raspberry Pi ARMv7 cross-compilation.
 
 ---
 
