@@ -1,0 +1,164 @@
+{
+  "description": "Ground-truth labels transcribed from Trial Data/FocusedTests23122016.pdf and matched to integer beacon_id via beacon_ids.txt",
+  "stationary_interval_format": "[offset_start_s, offset_end_s, cell_id, location_note]",
+  "tests": [
+    {
+      "test_id": 1,
+      "beacon_id": 9,
+      "gimbal_id": "8MX4-AA81C",
+      "date": "2016-10-13",
+      "floor": 1,
+      "mode": "mobile",
+      "description": "Floor 1 East-to-West corridor walk",
+      "expected_cells": [4, 7, 3, 2, 1],
+      "stationary_intervals": []
+    },
+    {
+      "test_id": 2,
+      "beacon_id": 60,
+      "gimbal_id": "J9NV-MYK8V",
+      "date": "2016-10-13",
+      "floor": 1,
+      "mode": "mobile",
+      "description": "Floor 1 West-to-East corridor walk to rotunda",
+      "expected_cells": [1, 2, 3, 4],
+      "stationary_intervals": []
+    },
+    {
+      "test_id": 3,
+      "beacon_id": 87,
+      "gimbal_id": "66E8-BQA34",
+      "date": "2016-10-13",
+      "floor": 1,
+      "mode": "mixed",
+      "description": "Floor 1 East-West-East round-trip with 1-min Male restroom break",
+      "expected_cells": [4, 3, 2, 1, 2, 3, 4],
+      "stationary_intervals": [[120, 215, 4, "Floor 1 Male restroom"]]
+    },
+    {
+      "test_id": 4,
+      "beacon_id": 63,
+      "gimbal_id": "JFZZ-NWSK6",
+      "date": "2016-10-17",
+      "floor": 2,
+      "mode": "mobile",
+      "description": "Floor 2 East-to-West corridor walk",
+      "expected_cells": [11, 10, 9, 8],
+      "stationary_intervals": []
+    },
+    {
+      "test_id": 5,
+      "beacon_id": 54,
+      "gimbal_id": "12RF-2MSFH",
+      "date": "2016-10-17",
+      "floor": 2,
+      "mode": "mixed",
+      "description": "Floor 2 West-to-East walk with 3 timed 1-min stops (couch, grad kitchen, female restroom)",
+      "expected_cells": [8, 9, 10, 11],
+      "stationary_intervals": [
+        [0, 60, 8, "West corner beige couch"],
+        [120, 195, 10, "Grad kitchen"],
+        [210, 300, 11, "Female restroom back stall"]
+      ]
+    },
+    {
+      "test_id": 6,
+      "beacon_id": 84,
+      "gimbal_id": "18FR-ABPNF",
+      "date": "2016-10-17",
+      "floor": 3,
+      "mode": "mobile",
+      "description": "Floor 3 East-to-West corridor walk",
+      "expected_cells": [15, 14, 13, 12],
+      "stationary_intervals": []
+    },
+    {
+      "test_id": 7,
+      "beacon_id": 24,
+      "gimbal_id": "HEY9-Z838P",
+      "date": "2016-10-16",
+      "floor": 3,
+      "mode": "mixed",
+      "description": "Floor 3 West desk sit, walk to Male restroom (1 min), return to desk",
+      "expected_cells": [12, 13, 14, 15, 14, 13, 12],
+      "stationary_intervals": [[0, 1140, 12, "Floor 3 West desk"]]
+    },
+    {
+      "test_id": 8,
+      "beacon_id": 85,
+      "gimbal_id": "JBFX-NXMZM",
+      "date": "2016-10-17",
+      "floor": 1,
+      "mode": "static",
+      "description": "East auditorium back-row east seat (37 ft N of rpi-08)",
+      "expected_cells": [7],
+      "stationary_intervals": [[0, 600, 7, "East auditorium back-east seat"]]
+    },
+    {
+      "test_id": 9,
+      "beacon_id": 20,
+      "gimbal_id": "J1TK-BKN28",
+      "date": "2016-10-17",
+      "floor": 1,
+      "mode": "static",
+      "description": "East auditorium 3rd row, 4th seat from west side",
+      "expected_cells": [7],
+      "stationary_intervals": [[0, 600, 7, "East auditorium 3rd row 4th seat"]]
+    },
+    {
+      "test_id": 10,
+      "beacon_id": 46,
+      "gimbal_id": "WCUA-8NKK8",
+      "date": "2016-10-17",
+      "floor": 1,
+      "mode": "static",
+      "description": "Auditorium 1025 2nd from back row east end seat (27 ft rpi-27, 30 ft rpi-28, 65 ft rpi-26)",
+      "expected_cells": [6],
+      "stationary_intervals": [[0, 1000, 6, "Auditorium 1025 back-east seat"]]
+    },
+    {
+      "test_id": 11,
+      "beacon_id": 82,
+      "gimbal_id": "UGA3-ZSVQV",
+      "date": "2016-10-17",
+      "floor": 1,
+      "mode": "static",
+      "description": "Auditorium 1025 4th from front row 10th seat from west side (28 ft rpi-26, 30 ft rpi-27, 38 ft rpi-28)",
+      "expected_cells": [5],
+      "stationary_intervals": [[0, 1000, 5, "Auditorium 1025 front-west seat"]]
+    },
+    {
+      "test_id": 12,
+      "beacon_id": 42,
+      "gimbal_id": "EE4S-GV7SC",
+      "date": "2016-10-17",
+      "floor": 3,
+      "mode": "mixed",
+      "description": "Walk 1st->2nd->3rd floor into East undergrad office (2 min sit) and return",
+      "expected_cells": [1, 8, 12, 13, 14, 15],
+      "stationary_intervals": [[150, 255, 15, "Floor 3 East undergrad office"]]
+    },
+    {
+      "test_id": 13,
+      "beacon_id": 28,
+      "gimbal_id": "P9UT-8UF12",
+      "date": "2016-10-17",
+      "floor": 3,
+      "mode": "mobile",
+      "description": "Walk through South professor corridor East-to-West and down stairs",
+      "expected_cells": [15, 14, 13, 12],
+      "stationary_intervals": []
+    },
+    {
+      "test_id": 14,
+      "beacon_id": 23,
+      "gimbal_id": "XT6C-SXTSN",
+      "date": "2016-10-17",
+      "floor": 2,
+      "mode": "mixed",
+      "description": "Oval stairs up to Floor 2 East desk (3 min sit) and downstairs",
+      "expected_cells": [11],
+      "stationary_intervals": [[60, 210, 11, "Floor 2 East desk"]]
+    }
+  ]
+}
