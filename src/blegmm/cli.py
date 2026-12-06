@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "focused":
             res = evaluate_focused_tests(data, args.out, focused_dir=args.focused_dir)
         else:
-            res = run_mobility_experiments(data, args.out)
+            res = run_mobility_experiments(data, args.out, focused_dir=args.focused_dir)
 
     print(json.dumps(res, indent=2))
 

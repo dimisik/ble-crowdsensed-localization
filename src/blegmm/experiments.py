@@ -13,10 +13,10 @@ import pandas as pd
 
 from .data import RSSIData, clean, load_rssi
 from .features import WindowedSamples, extract_window_features, feature_subset_indices, sample_multiday_training
-from .focused_tests import evaluate_focused_tests
+from .focused_tests import DEFAULT_FOCUSED_DIR, evaluate_focused_tests, load_focused_manifest, load_focused_rssi
 from .gmm import NaiveBayesGMM, deterministic_predict_cells, init_propagation_params
-from .metrics import classification_metrics, compress_transitions, distance_error_m, normalized_levenshtein
-from .topology import CELLS, CELL_FLOOR, CELL_RECT, DENSE_RPIS, N_CELLS, SPARSE_RPIS
+from .metrics import classification_metrics, compress_transitions, normalized_levenshtein
+from .topology import CELLS, DENSE_RPIS, SPARSE_RPIS
 from .traffic import daily_message_counts, hourly_traffic_validation, simultaneous_receptions, weekday_cell_load
 
 
@@ -254,9 +254,14 @@ def run_gmm_experiments(
     return payload
 
 
-def run_mobility_experiments(data: RSSIData, out_dir: Path, seed: int = 42) -> dict[str, object]:
+def run_mobility_experiments(
+    data: RSSIData,
+    out_dir: Path,
+    seed: int = 42,
+    focused_dir: Path = DEFAULT_FOCUSED_DIR,
+) -> dict[str, object]:
     """
-    Reproduce Section V-E & V-F mobility tracking (real beacon trajectory + path error evaluation).
+    Section V-E & V-F mobility tracking: crowd-trained models scored on the recorded focused-test paths.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -276,73 +281,33 @@ def run_mobility_experiments(data: RSSIData, out_dir: Path, seed: int = 42) -> d
     real_cells = model.predict_cells(ws25.X[dm][order]).tolist()
     real_transitions = compress_transitions(real_cells)
 
-    # Walking-path evaluation comparing decision windows (5s..25s) & GMM vs Max-RSSI
-    # Path across floor 1 (cells 5 -> 6 -> 7 -> 3 -> 2 -> 1) at ~1.2 m/s
-    path_cells = [5, 6, 7, 3, 2, 1]
-    waypoints = np.array([CELL_RECT[c].center for c in path_cells], dtype=np.float64)
-    # 1 Hz trajectory
-    pts_xy: list[tuple[float, float]] = []
-    pts_cell: list[int] = []
-    for c_idx in range(len(waypoints) - 1):
-        p0, p1 = waypoints[c_idx], waypoints[c_idx + 1]
-        steps = int(np.ceil(np.linalg.norm(p1 - p0) / 1.2))
-        for s in np.linspace(0, 1, steps, endpoint=False):
-            xy = p0 + s * (p1 - p0)
-            pts_xy.append((float(xy[0]), float(xy[1])))
-            # Assign true cell by nearest cell center on same floor
-            pts_cell.append(
-                min((c for c in CELLS if CELL_FLOOR[c] == 1), key=lambda c: CELL_RECT[c].distance_to(xy[0], xy[1]))
-            )
-
-    # Simulate 1 Hz RSSI packets using learned GMM parameters + indoor fading noise (std 2.4 dB)
-    pkt_rssis = np.array(
-        [
-            np.clip(
-                rng.normal(model.mu_[c - 1], np.sqrt(model.var_[c - 1])),
-                -115.0,
-                -30.0,
-            )
-            for c in pts_cell
-        ],
-        dtype=np.float32,
-    )
+    # Walking-path evaluation on the recorded focused-test trajectories (Section V-E, V-F)
+    focused_raw = load_focused_rssi(focused_dir)
+    paths = [t for t in load_focused_manifest(focused_dir) if t["mode"] in ("mobile", "mixed") and len(t["expected_cells"]) >= 4]
 
     periods = [5, 10, 15, 20, 25]
-    gmm_lev, det_lev, gmm_dist = [], [], []
+    predictors = {"gmm": model.predict_cells, "det": deterministic_predict_cells}
+    errs: dict[str, list[list[float]]] = {k: [] for k in predictors}
     for p in periods:
-        g_errs, d_errs, m_errs = [], [], []
-        for _ in range(15):
-            noisy = np.clip(pkt_rssis + rng.normal(0, 1.5, size=pkt_rssis.shape), -115.0, -30.0)
-            n_win = max(len(noisy) // p, 1)
-            win_x = np.array([noisy[i * p : (i + 1) * p].mean(axis=0) for i in range(n_win)], dtype=np.float32)
-            true_w_cell = [pts_cell[min(i * p + p // 2, len(pts_cell) - 1)] for i in range(n_win)]
-            true_w_xy = [pts_xy[min(i * p + p // 2, len(pts_xy) - 1)] for i in range(n_win)]
+        windows = []
+        for t in paths:
+            ws = extract_window_features(focused_raw.subset(focused_raw.beacon == int(t["beacon_id"])), window_s=p)
+            windows.append((t["expected_cells"], ws.X[np.argsort(ws.win_start_t)]))
+        for name, predict in predictors.items():
+            errs[name].append(
+                [normalized_levenshtein(expected, compress_transitions(predict(X).tolist())) for expected, X in windows]
+            )
+    mean = {k: [round(float(np.mean(e)), 4) for e in v] for k, v in errs.items()}
+    std = {k: [round(float(np.std(e)), 4) for e in v] for k, v in errs.items()}
 
-            pred_g = model.predict_cells(win_x).tolist()
-            pred_d = deterministic_predict_cells(win_x).tolist()
-
-            true_str = compress_transitions(pts_cell)
-            g_errs.append(normalized_levenshtein(true_str, compress_transitions(pred_g)))
-            d_errs.append(normalized_levenshtein(true_str, compress_transitions(pred_d)))
-            m_errs.append(np.mean([distance_error_m(xy, tc, pc) for xy, tc, pc in zip(true_w_xy, true_w_cell, pred_g)]))
-        gmm_lev.append(round(float(np.mean(g_errs)), 4))
-        det_lev.append(round(float(np.mean(d_errs)), 4))
-        gmm_dist.append(round(float(np.mean(m_errs)), 3))
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4))
-    ax1.plot(periods, gmm_lev, "o-", label="Unsupervised GMM")
-    ax1.plot(periods, det_lev, "s--", label="Deterministic Max-RSSI")
-    ax1.set_title("Mobile Path Error vs Decision Period (Fig. 10b)")
-    ax1.set_xlabel("Decision Period (s)")
-    ax1.set_ylabel("Normalized Levenshtein Distance")
-    ax1.grid(alpha=0.3)
-    ax1.legend()
-
-    ax2.plot(periods, gmm_dist, "o-", color="#2f855a")
-    ax2.set_title("Mobile Distance Error vs Decision Period (Table II)")
-    ax2.set_xlabel("Decision Period (s)")
-    ax2.set_ylabel("Mean Distance Error (m)")
-    ax2.grid(alpha=0.3)
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.errorbar(periods, mean["gmm"], yerr=std["gmm"], fmt="o-", capsize=3, label="Unsupervised GMM")
+    ax.errorbar(periods, mean["det"], yerr=std["det"], fmt="s--", capsize=3, label="Deterministic Max-RSSI")
+    ax.set_title(f"Path Error vs Decision Period ({len(paths)} recorded paths)")
+    ax.set_xlabel("Decision Period (s)")
+    ax.set_ylabel("Normalized Levenshtein Distance (mean, std)")
+    ax.grid(alpha=0.3)
+    ax.legend()
     fig.tight_layout()
     fig.savefig(out_dir / "fig_mobility.png", dpi=140)
     plt.close(fig)
@@ -352,10 +317,12 @@ def run_mobility_experiments(data: RSSIData, out_dir: Path, seed: int = 42) -> d
         "sample_real_day": str(busy_day),
         "sample_real_n_windows": len(real_cells),
         "sample_real_transitions_head": real_transitions[:20],
+        "path_test_ids": [int(t["test_id"]) for t in paths],
         "periods_s": periods,
-        "gmm_norm_levenshtein": gmm_lev,
-        "det_norm_levenshtein": det_lev,
-        "gmm_distance_error_m": gmm_dist,
+        "gmm_norm_levenshtein": mean["gmm"],
+        "gmm_norm_levenshtein_std": std["gmm"],
+        "det_norm_levenshtein": mean["det"],
+        "det_norm_levenshtein_std": std["det"],
     }
     (out_dir / "mobility_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res

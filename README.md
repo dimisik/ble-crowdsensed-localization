@@ -57,7 +57,7 @@ Generated artifacts in `outputs/`:
 - `fig_deployment_E.png` (cf. Fig. 11)
 - `fig_hourly_and_projection.png` & `hourly_traffic.csv` (cf. Fig. 12)
 - `fig_gmm_eval.png` & `gmm_results.json` (cf. Figs. 6b, 7a, Table I)
-- `fig_mobility.png` & `mobility_results.json` (cf. Fig. 10b, Table II)
+- `fig_mobility.png` & `mobility_results.json` (recorded focused-test paths, GMM vs. max-RSSI; cf. Fig. 10b)
 - `fig_focused_real_eval.png` & `focused_test_results.json` (real Tests 1–14 ground-truth evaluation)
 
 ---
